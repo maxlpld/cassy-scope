@@ -22,9 +22,11 @@ done
 echo "[1/7] Installing Ubuntu 26.04 dependencies..."
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
-# Ubuntu 26.04 provides mono-runtime + mono-libraries, not mono-complete.
-# Tkinter is from apt, not pip. No libcanberra-gtk-module dependency is needed.
-apt-get install -y mono-runtime mono-libraries python3-venv python3-pip python3-tk desktop-file-utils
+# On Ubuntu 26.04, mono-runtime alone does not ship the embeddable
+# libmonosgen-2.0.so required by pythonnet's clr_loader.get_mono().
+# mono-devel supplies it and depends on mono-runtime + mono-libraries.
+# Tkinter is from apt, not pip. Do not install libcanberra-gtk-module.
+apt-get install -y mono-devel python3-venv python3-pip python3-tk desktop-file-utils
 
 echo "[2/7] Copying application and vendor DLLs..."
 # Always rebuild: stale Python 3.12/3.13 or pythonnet 3.0.5 venvs fail on Python 3.14.

@@ -98,7 +98,7 @@ $$
 
 **One installation method; copy and paste the entire block into a terminal opened inside the Ubuntu graphical desktop.** Do not run the installer with `sudo`; the script itself requests your sudo password for system-wide steps. It installs under `/opt/cassy`, provides the `cassy-scope` command and an Applications launcher to **every user on the machine**, and pins CASSY Scope to the **current user's** GNOME Dock without changing their other favorites.
 
-The installer always recreates the Python virtual environment (rather than reusing a Python 3.12/3.13 environment after upgrading to Python 3.14). Running it again performs a fresh reinstall. It installs Python.NET **3.2.1**, NumPy, Matplotlib and SciPy in the virtual environment; Tkinter and Mono come from Ubuntu packages. On Ubuntu 26.04, the Mono packages are **`mono-runtime` and `mono-libraries`**; no `mono-complete` or `libcanberra-gtk-module` installation is needed.
+The installer always recreates the Python virtual environment (rather than reusing a Python 3.12/3.13 environment after upgrading to Python 3.14). Running it again performs a fresh reinstall. It installs Python.NET **3.2.1**, NumPy, Matplotlib and SciPy in the virtual environment; Tkinter and Mono come from Ubuntu packages. On Ubuntu 26.04, the installer uses **`mono-devel`**, which provides the embeddable `libmonosgen-2.0.so` library required by Python.NET and also installs `mono-runtime` and `mono-libraries`. The former installer used only the runtime packages and failed with `RuntimeError: Could not find libmono`. No `libcanberra-gtk-module` installation is needed.
 
 ```bash
 sudo apt update
@@ -119,6 +119,8 @@ Dock favorites are per-user, so other lab accounts can launch the installed appl
 ### Troubleshooting
 
 The installer performs a basic import and DLL-loading check before reporting success (this check does **not** test the physical CASSY device). If it fails, include the **full installer output** when reporting the problem.
+
+If you are recovering from a previous installation that stopped at `RuntimeError: Could not find libmono`, **run the full installation block again**. The fixed installer installs `mono-devel` before checking Python.NET, then finishes the desktop and USB setup.
 
 If you see `_tkinter.TclError: no display name and no $DISPLAY environment variable`, you launched from a terminal without a graphical display (e.g., SSH). Log into the Ubuntu desktop, open a terminal from GNOME, and run `cassy-scope` there. This is not a missing Python package.
 
